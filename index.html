@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Đề 4 – 建設系 日本語テスト</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; background: #eaf4fb; color: #1a2a3a; font-size: 15px; }
+
+  header {
+    background: #2980b9; color: #fff; padding: 14px 20px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  }
+  header h1 { font-size: 1.1rem; }
+  #timer { font-size: 1.2rem; font-weight: bold; background: #1a5f8a; padding: 4px 14px; border-radius: 20px; }
+  #timer.warn { background: #c0392b; animation: blink .8s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.5} }
+
+  main { max-width: 760px; margin: 0 auto; padding: 16px 12px 60px; }
+
+  .q-card {
+    background: #fff; border-radius: 10px; margin-bottom: 14px;
+    box-shadow: 0 1px 4px rgba(41,128,185,.15); overflow: hidden;
+  }
+  .q-head {
+    background: #d6eaf8; padding: 10px 14px; display: flex; align-items: flex-start; gap: 10px;
+  }
+  .q-num { color: #2980b9; font-weight: 700; white-space: nowrap; min-width: 36px; }
+  .q-text { flex: 1; line-height: 1.6; }
+  .q-img { text-align: center; padding: 10px 14px; background: #f0f8ff; }
+  .q-img img { max-width: 100%; max-height: 220px; border-radius: 6px; border: 1px solid #bee3f8; }
+
+  .choices { padding: 10px 14px; display: flex; flex-direction: column; gap: 6px; }
+  .choice {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 7px 10px; border-radius: 7px; cursor: pointer;
+    border: 1.5px solid #d5e8f5; background: #f7fbff;
+    transition: background .15s, border-color .15s;
+  }
+  .choice:hover { background: #dbeeff; border-color: #2980b9; }
+  .choice input { margin-top: 3px; accent-color: #2980b9; flex-shrink: 0; }
+  .choice label { cursor: pointer; flex: 1; line-height: 1.5; }
+
+  .choice.correct { background: #d4efdf; border-color: #27ae60; }
+  .choice.wrong   { background: #fadbd8; border-color: #e74c3c; }
+  .choice.missed  { background: #fdebd0; border-color: #e67e22; }
+
+  .explanation {
+    display: none; padding: 10px 14px;
+    border-top: 1px dashed #bee3f8; background: #f0f8ff;
+    font-size: .9rem; line-height: 1.65;
+  }
+  .explanation.show { display: block; }
+  .exp-ans { font-weight: 700; color: #27ae60; margin-bottom: 6px; font-size: .95rem; }
+  .exp-vn { color: #1a5276; margin-bottom: 4px; }
+  .exp-jp { color: #2c3e50; }
+  .exp-vocab { margin-top: 6px; padding: 6px 10px; background: #eaf4fb; border-radius: 6px; font-size: .85rem; }
+  .exp-vocab span { color: #7d6608; font-weight: 600; }
+
+  ruby rt { font-size: .65em; color: #7f8c8d; }
+
+  footer-bar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: #2980b9; padding: 10px 16px;
+    display: flex; gap: 10px; justify-content: center;
+  }
+  button {
+    padding: 8px 22px; border: none; border-radius: 20px;
+    font-size: .95rem; cursor: pointer; font-weight: 600;
+    transition: opacity .2s;
+  }
+  button:hover { opacity: .85; }
+  #btn-submit { background: #27ae60; color: #fff; }
+  #btn-reset  { background: #ecf0f1; color: #2c3e50; }
+
+  #score-bar {
+    display: none; text-align: center; padding: 12px;
+    background: #d4efdf; border-radius: 10px; margin-bottom: 14px;
+    font-size: 1.1rem; font-weight: 700; color: #1a5276;
+  }
+  .q-card.answered-correct .q-num::after { content: " ✓"; color: #27ae60; }
+  .q-card.answered-wrong   .q-num::after { content: " ✗"; color: #e74c3c; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📝 Đề 4 – 建設系テスト (20問)</h1>
+  <span id="timer">40:00</span>
+</header>
+
+<main>
+  <div id="score-bar"></div>
+  <div id="quiz"></div>
+</main>
+
+<footer-bar>
+  <button id="btn-submit">✅ Xem đáp án</button>
+  <button id="btn-reset">🔄 Làm lại</button>
+</footer-bar>
+
+<script>
+const questions = [
+  {
+    num: 1,
+    jp: "写真の<ruby>道具<rt>どうぐ</rt></ruby>は、<ruby>何<rt>なに</rt></ruby>をするための<ruby>道具<rt>どうぐ</rt></ruby>か。",
+    vn: "Dụng cụ trong ảnh dùng để làm gì?",
+    img: "https://file.unica.vn/storage/37a8decdcbe95414128ce2cb6b78aee7bf5db168/image-369.png",
+    choices: [
+      { id:"A", text:"<ruby>番線<rt>ばんせん</rt></ruby>を<ruby>切<rt>き</rt></ruby>るため", vn:"Để cắt dây thép (番線)" },
+      { id:"B", text:"ボルトやナットを<ruby>締<rt>し</rt></ruby>め<ruby>付<rt>つ</rt></ruby>けるため", vn:"Để siết bulong và đai ốc" },
+      { id:"C", text:"<ruby>木材<rt>もくざい</rt></ruby>を<ruby>削<rt>けず</rt></ruby>るため", vn:"Để bào gỗ" }
+    ],
+    answer: "A",
+    exp_vn: "Đây là \"番線カッター\" – kìm cắt chuyên dụng để cắt dây thép (番線) dùng trong công tác lắp dựng giàn giáo và buộc cốt thép.",
+    exp_jp: "番線カッターは足場組立や鉄筋結束で使う番線（軟鋼線）を切断する専用工具。刃の形状が一般のニッパーより頑丈になっている。",
+    vocab: [
+      ["番線（ばんせん）", "dây thép mềm, annealed wire"],
+      ["番線カッター", "kìm cắt dây thép"],
+      ["足場（あしば）", "giàn giáo, scaffolding"]
+    ]
+  },
+  {
+    num: 2,
+    jp: "写真の<ruby>定置式鉄筋曲<rt>ていちしきてっきんま</rt></ruby>げ<ruby>機<rt>き</rt></ruby>は、どのような<ruby>工事<rt>こうじ</rt></ruby>で<ruby>使用<rt>しよう</rt></ruby>されるか。",
+    vn: "Máy uốn cốt thép cố định trong ảnh được dùng trong loại công trình nào?",
+    img: "https://file.unica.vn/storage/37a8decdcbe95414128ce2cb6b78aee7bf5db168/image-370.png",
+    choices: [
+      { id:"A", text:"<ruby>型枠工事<rt>かたわくこうじ</rt></ruby>", vn:"Công tác ván khuôn" },
+      { id:"B", text:"<ruby>鉄筋工事<rt>てっきんこうじ</rt></ruby>", vn:"Công tác cốt thép" },
+      { id:"C", text:"<ruby>左官工事<rt>さかんこうじ</rt></ruby>", vn:"Công tác trát vữa" }
+    ],
+    answer: "B",
+    exp_vn: "\"定置式鉄筋曲げ機\" là máy uốn cốt thép loại cố định (đặt tại xưởng hoặc sân bãi), dùng để uốn cong các thanh thép cốt theo hình dạng và góc độ theo thiết kế trong công tác cốt thép.",
+    exp_jp: "定置式鉄筋曲げ機は鉄筋工事の加工ヤードに固定して使用する機械で、設計図に合わせた角度・形状に鉄筋を曲げ加工する。",
+    vocab: [
+      ["定置式（ていちしき）", "loại cố định, stationary type"],
+      ["鉄筋曲げ機（てっきんまげき）", "máy uốn cốt thép, rebar bender"],
+      ["鉄筋工事（てっきんこうじ）", "công tác cốt thép, rebar work"]
+    ]
+  },
+  {
+    num: 3,
+    jp: "写真の<ruby>部材<rt>ぶざい</rt></ruby>は<ruby>何<rt>なに</rt></ruby>のために<ruby>使用<rt>しよう</rt></ruby>されるものか。",
+    vn: "Dụng cụ trong ảnh dùng để làm gì?",
+    img: "https://file.unica.vn/storage/37a8decdcbe95414128ce2cb6b78aee7bf5db168/image-371.png",
+    choices: [
+      { id:"A", text:"<ruby>型枠<rt>かたわく</rt></ruby>の<ruby>水平<rt>すいへい</rt></ruby>を<ruby>測<rt>はか</rt></ruby>るため", vn:"Để đo độ nằm ngang của ván khuôn" },
+      { id:"B", text:"<ruby>鉄筋<rt>てっきん</rt></ruby>の<ruby>直径<rt>ちょっけい</rt></ruby>を<ruby>測定<rt>そくてい</rt></ruby>するため", vn:"Để đo đường kính cốt thép" },
+      { id:"C", text:"1m<ruby>以下<rt>いか</rt></ruby>の<ruby>短<rt>みじか</rt></ruby>い<ruby>長<rt>なが</rt></ruby>さを<ruby>測定<rt>そくてい</rt></ruby>するため", vn:"Để đo chiều dài ngắn dưới 1m" },
+      { id:"D", text:"コンクリート<ruby>打設後<rt>うちせつご</rt></ruby>の<ruby>ひび割<rt>わ</rt></ruby>れ<ruby>幅<rt>はば</rt></ruby>を<ruby>測定<rt>そくてい</rt></ruby>するため", vn:"Để đo bề rộng vết nứt sau đổ bê tông" }
+    ],
+    answer: "C",
+    exp_vn: "\"折尺（おりじゃく）\" là thước gấp, khi mở ra có chiều dài tối đa 1m. Dùng để đo các khoảng cách ngắn trong thi công, tiện lợi hơn thước cuộn ở không gian hẹp.",
+    exp_jp: "折尺は1mまでの短い寸法を計測する折りたたみ式の物差し。狭い場所での計測に便利で、建築現場で広く使われる。",
+    vocab: [
+      ["折尺（おりじゃく）", "thước gấp, folding ruler"],
+      ["直径（ちょっけい）", "đường kính, diameter"],
+      ["ひび割れ（ひびわれ）", "vết nứt, crack"]
+    ]
+  },
+  {
+    num: 4,
+    jp: "写真の<ruby>道具<rt>どうぐ</rt></ruby>の<ruby>名前<rt>なまえ</rt></ruby>はどれか。",
+    vn: "Tên dụng cụ trong ảnh là gì?",
+    img: null,
+    choices: [
+      { id:"A", text:"モンキーレンチ", vn:"Cờ lê mỏ lết (adjustable wrench)" },
+      { id:"B", text:"スパナ", vn:"Cờ lê hai đầu cố định (spanner)" },
+      { id:"C", text:"ペンチ", vn:"Kìm (pliers)" },
+      { id:"D", text:"メガネレンチ", vn:"Cờ lê vòng (ring spanner)" }
+    ],
+    answer: "B",
+    exp_vn: "\"スパナ\" là cờ lê hai đầu cố định (miệng mở cố định), mỗi đầu có kích thước khác nhau. Khác với モンキーレンチ có thể điều chỉnh miệng mở.",
+    exp_jp: "スパナは両端の口が固定サイズになったレンチ。モンキーレンチは口の幅を調節できる点が異なる。メガネレンチはボックス状（リング状）。",
+    vocab: [
+      ["スパナ", "cờ lê cố định, open-end spanner"],
+      ["モンキーレンチ", "cờ lê mỏ lết, adjustable wrench"],
+      ["メガネレンチ", "cờ lê vòng kín, ring spanner"]
+    ]
+  },
+  {
+    num: 5,
+    jp: "<ruby>鉄筋継<rt>てっきんつ</rt></ruby>ぎ<ruby>工事<rt>こうじ</rt></ruby>で<ruby>使用<rt>しよう</rt></ruby>する写真の<ruby>道具<rt>どうぐ</rt></ruby>は、<ruby>何<rt>なに</rt></ruby>をするための<ruby>道具<rt>どうぐ</rt></ruby>か。",
+    vn: "Dụng cụ trong ảnh dùng trong công tác nối cốt thép để làm gì?",
+    img: "https://file.unica.vn/storage/37a8decdcbe95414128ce2cb6b78aee7bf5db168/image-372.png",
+    choices: [
+      { id:"A", text:"<ruby>圧接部<rt>あっせつぶ</rt></ruby>を<ruby>熱<rt>ねつ</rt></ruby>して<ruby>鉄筋<rt>てっきん</rt></ruby>を<ruby>溶接<rt>ようせつ</rt></ruby>するため", vn:"Để nung nóng mối nối và hàn cốt thép" },
+      { id:"B", text:"<ruby>鉄筋<rt>てっきん</rt></ruby>を<ruby>切断<rt>せつだん</rt></ruby>するため", vn:"Để cắt cốt thép" },
+      { id:"C", text:"<ruby>鉄筋<rt>てっきん</rt></ruby>を<ruby>曲<rt>ま</rt></ruby>げるため", vn:"Để uốn cốt thép" },
+      { id:"D", text:"<ruby>番線<rt>ばんせん</rt></ruby>を<ruby>結束<rt>けっそく</rt></ruby>するため", vn:"Để buộc dây thép" }
+    ],
+    answer: "A",
+    exp_vn: "Đây là \"バーナー\" (đầu đốt khí) dùng trong công tác nối cốt thép kiểu áp tiếp (ガス圧接). Ngọn lửa nung đỏ hai đầu cốt thép, sau đó ép chúng lại với nhau để tạo mối nối liền khối.",
+    exp_jp: "バーナーはガス圧接継手で使用する加熱器具。鉄筋の端部を酸素・アセチレン炎で加熱し、圧力を加えて接合する。",
+    vocab: [
+      ["バーナー", "đầu đốt khí, burner"],
+      ["圧接（あっせつ）", "hàn áp lực, pressure welding"],
+      ["ガス圧接（がすあっせつ）", "hàn áp lực bằng khí gas"]
+    ]
+  },
+  {
+    num: 6,
+    jp: "写真の<ruby>道具<rt>どうぐ</rt></ruby>の<ruby>名前<rt>なまえ</rt></ruby>はどれか。",
+    vn: "Tên dụng cụ trong ảnh là gì?",
+    img: "https://file.unica.vn/storage/37a8decdcbe95414128ce2cb6b78aee7bf5db168/image-373.png",
+    choices: [
+      { id:"A", text:"ペンチ", vn:"Kìm thường (pliers)" },
+      { id:"B", text:"モンキーレンチ", vn:"Cờ lê mỏ lết" },
+      { id:"C", text:"やっとこ", vn:"Kìm dài (long-nose pliers / tongs)" },
+      { id:"D", text:"ラチェットレンチ", vn:"Cờ lê ratchet" }
+    ],
+    answer: "C",
+    exp_vn: "\"やっとこ\" là kìm dài không có răng cưa, thường dùng để uốn, kéo, giữ các vật liệu mỏng như tấm kim loại, dây đồng, hoặc cốt thép nhỏ.",
+    exp_jp: "やっとこは挟み部が平らで長い万能鉗子。金属板・銅線・細い鉄筋などをつかんで曲げたり引っ張ったりするのに使う。",
+    vocab: [
+      ["やっとこ", "kìm dài không răng, flat-nose pliers / tongs"],
+      ["ペンチ", "kìm thường, pliers"],
+      ["ラチェット", "ratchet – cơ cấu khóa một chiều"]
+    ]
+  },
+  {
+    num: 7,
+    jp: "写真の「レベル」は、<ruby>何<rt>なん</rt></ruby>のために<ruby>使用<rt>しよう</rt></ruby>する<ruby>機械<rt>きかい</rt></ruby>か。",
+    vn: "Máy \"level\" trong ảnh dùng để làm gì?",
+    img: "https://file.unica.vn/storage/37a8decdcbe95414128ce2cb6b78aee7bf5db168/image-374.png",
+    choices: [
+      { id:"A", text:"<ruby>瓦<rt>かわら</rt></ruby>の<ruby>加工<rt>かこう</rt></ruby>", vn:"Gia công ngói" },
+      { id:"B", text:"コンクリートの<ruby>切断<rt>せつだん</rt></ruby>", vn:"Cắt bê tông" },
+      { id:"C", text:"<ruby>水準測定<rt>すいじゅんそくてい</rt></ruby>", vn:"Đo cao độ / đo mực nước chuẩn" },
+      { id:"D", text:"ロープの<ruby>巻<rt>ま</rt></ruby>き<ruby>取<rt>と</rt></ruby>り", vn:"Cuộn thu dây thừng" }
+    ],
+    answer: "C",
+    exp_vn: "\"レベル\" (máy thủy chuẩn) dùng để đo cao độ (水準測定 – đo chênh lệch độ cao) giữa các điểm so với mốc chuẩn. Không thể thiếu trong thi công san nền, đổ bê tông sàn.",
+    exp_jp: "レベル（水準儀）は視準線を水平に保ち、スタッフ（標尺）の目盛を読んで各点の高低差を求める測量機器。",
+    vocab: [
+      ["レベル / 水準儀（すいじゅんぎ）", "máy thủy chuẩn, level / auto-level"],
+      ["水準測定（すいじゅんそくてい）", "đo cao độ, leveling survey"],
+      ["高低差（こうていさ）", "chênh lệch cao độ, elevation difference"]
+    ]
+  },
+  {
+    num: 8,
+    jp: "<ruby>表装工事<rt>ひょうそうこうじ</rt></ruby>で<ruby>使用<rt>しよう</rt></ruby>する写真の「おさえハケ」は、<ruby>何<rt>なに</rt></ruby>のために<ruby>使用<rt>しよう</rt></ruby>する<ruby>道具<rt>どうぐ</rt></ruby>か。",
+    vn: "\"Cọ ép\" (おさえハケ) trong ảnh dùng trong công tác trang trí để làm gì?",
+    img: "https://file.unica.vn/storage/37a8decdcbe95414128ce2cb6b78aee7bf5db168/image-375.png",
+    choices: [
+      { id:"A", text:"<ruby>金属<rt>きんぞく</rt></ruby>のさび<ruby>落<rt>お</rt></ruby>としや、<ruby>塗装<rt>とそう</rt></ruby>はがしを<ruby>行<rt>おこな</rt></ruby>う", vn:"Cạo gỉ và tẩy lớp sơn cũ trên kim loại" },
+      { id:"B", text:"<ruby>金属<rt>きんぞく</rt></ruby>や<ruby>木材<rt>もくざい</rt></ruby>の<ruby>表面<rt>ひょうめん</rt></ruby>を<ruby>研磨<rt>けんま</rt></ruby>する", vn:"Đánh bóng bề mặt kim loại hay gỗ" },
+      { id:"C", text:"<ruby>漆喰<rt>しっくい</rt></ruby>やコンクリートを<ruby>壁<rt>かべ</rt></ruby>や<ruby>床<rt>ゆか</rt></ruby>などに<ruby>塗<rt>ぬ</rt></ruby>る", vn:"Trát vôi hoặc bê tông lên tường, sàn" },
+      { id:"D", text:"<ruby>壁紙<rt>かべがみ</rt></ruby>の<ruby>空気<rt>くうき</rt></ruby>の<ruby>押<rt>お</rt></ruby>し<ruby>出<rt>だ</rt></ruby>しやしわ<ruby>伸<rt>の</rt></ruby>ばしを<ruby>行<rt>おこな</rt></ruby>う", vn:"Đẩy không khí ra và làm phẳng nếp nhăn giấy dán tường" }
+    ],
+    answer: "D",
+    exp_vn: "\"おさえハケ\" (cọ ép/cọ phẳng) dùng để chải đều mặt giấy dán tường sau khi dán, đẩy bọt khí và nếp nhăn ra từ giữa sang mép. Lông cọ mềm, không làm rách giấy.",
+    exp_jp: "おさえハケは壁紙貼り付け後に使用する刷毛で、中央から端に向かってなでつけて気泡やしわを押し出す。毛が柔らかく壁紙を傷つけない。",
+    vocab: [
+      ["おさえハケ", "cọ ép giấy dán tường, smoothing brush"],
+      ["壁紙（かべがみ）", "giấy dán tường, wallpaper"],
+      ["しわ伸ばし（のばし）", "làm phẳng nếp nhăn, wrinkle removal"]
+    ]
+  },
+  {
+    num: 9,
+    jp: "以下の<ruby>文章<rt>ぶんしょう</rt></ruby>の（ ）に<ruby>入<rt>はい</rt></ruby>る<ruby>言葉<rt>ことば</rt></ruby>を<ruby>選<rt>えら</rt></ruby>びなさい。<br>RC<ruby>構造<rt>こうぞう</rt></ruby>では、コンクリート<ruby>打設後<rt>うちせつご</rt></ruby>に（ ）をして<ruby>湿度<rt>しつど</rt></ruby>と<ruby>温度<rt>おんど</rt></ruby>を<ruby>保<rt>たも</rt></ruby>つことで<ruby>強度<rt>きょうど</rt></ruby>を<ruby>発現<rt>はつげん</rt></ruby>させる。",
+    vn: "Điền từ vào chỗ trống: \"Trong kết cấu RC, sau khi đổ bê tông cần thực hiện ( ) để duy trì độ ẩm và nhiệt độ, giúp bê tông phát triển cường độ.\"",
+    img: null,
+    choices: [
+      { id:"A", text:"<ruby>塗装<rt>とそう</rt></ruby>", vn:"Sơn phủ" },
+      { id:"B", text:"<ruby>養生<rt>ようじょう</rt></ruby>", vn:"Bảo dưỡng (curing)" }
+    ],
+    answer: "B",
+    exp_vn: "\"養生（ようじょう）\" là công tác bảo dưỡng bê tông: giữ ẩm, che phủ, kiểm soát nhiệt độ sau khi đổ để phản ứng thủy hóa diễn ra đầy đủ, giúp bê tông đạt cường độ thiết kế.",
+    exp_jp: "養生はコンクリートが必要な強度を発現するために、打設後に水分蒸発・急激な温度変化を防ぐ管理作業。湿潤養生・シート養生などがある。",
+    vocab: [
+      ["養生（ようじょう）", "bảo dưỡng bê tông, curing"],
+      ["強度発現（きょうどはつげん）", "phát triển cường độ, strength development"],
+      ["湿度（しつど）", "độ ẩm, humidity"]
+    ]
+  },
+  {
+    num: 10,
+    jp: "以下の<ruby>文章<rt>ぶんしょう</rt></ruby>の（ ）に<ruby>入<rt>はい</rt></ruby>る<ruby>言葉<rt>ことば</rt></ruby>を<ruby>選<rt>えら</rt></ruby>びなさい。<br>スランプ<ruby>試験<rt>しけん</rt></ruby>では、コンクリートの<ruby>流動性<rt>りゅうどうせい</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>するため、スランプコーンを<ruby>引<rt>ひ</rt></ruby>き<ruby>上<rt>あ</rt></ruby>げた<ruby>後<rt>あと</rt></ruby>に<ruby>生<rt>しょう</rt></ruby>じた（ ）の<ruby>高<rt>たか</rt></ruby>さを<ruby>測定<rt>そくてい</rt></ruby>する。",
+    vn: "Điền từ: \"Thí nghiệm slump đo chiều cao ( ) sau khi nhấc cone lên để kiểm tra độ lưu động của bê tông.\"",
+    img: null,
+    choices: [
+      { id:"A", text:"スランプ", vn:"Độ sụt (slump)" },
+      { id:"B", text:"フロー", vn:"Độ chảy (flow)" }
+    ],
+    answer: "A",
+    exp_vn: "\"スランプ\" là độ sụt của hỗn hợp bê tông: chiều cao sụt xuống sau khi nhấc slump cone. Giá trị càng cao = bê tông càng lỏng. Tiêu chuẩn Nhật thường 8–18 cm.",
+    exp_jp: "スランプ試験はスランプコーンに詰めたフレッシュコンクリートをコーンを引き抜いた後の沈下量（cm）で流動性を評価する試験。",
+    vocab: [
+      ["スランプ", "độ sụt, slump"],
+      ["流動性（りゅうどうせい）", "độ lưu động, workability/fluidity"],
+      ["フレッシュコンクリート", "bê tông tươi, fresh concrete"]
+    ]
+  },
+  {
+    num: 11,
+    jp: "<ruby>地盤改良工事<rt>じばんかいりょうこうじ</rt></ruby>において、<ruby>柱状<rt>ちゅうじょう</rt></ruby>に<ruby>生<rt>なま</rt></ruby>コンクリートを<ruby>注入<rt>ちゅうにゅう</rt></ruby>して<ruby>支持杭<rt>しじくい</rt></ruby>を<ruby>造成<rt>ぞうせい</rt></ruby>する<ruby>工法<rt>こうほう</rt></ruby>の<ruby>名前<rt>なまえ</rt></ruby>はどれか。",
+    vn: "Phương pháp bơm bê tông tươi vào lỗ khoan để tạo cọc chịu lực trong cải tạo nền đất gọi là gì?",
+    img: null,
+    choices: [
+      { id:"A", text:"<ruby>場所打<rt>ばしょう</rt></ruby>ちコンクリート<ruby>杭工法<rt>くいこうほう</rt></ruby>", vn:"Phương pháp cọc bê tông đổ tại chỗ" },
+      { id:"B", text:"<ruby>鋼管杭工法<rt>こうかんくいこうほう</rt></ruby>", vn:"Phương pháp cọc ống thép" }
+    ],
+    answer: "A",
+    exp_vn: "\"場所打ちコンクリート杭工法\" là phương pháp khoan tạo lỗ tại vị trí, đặt lồng thép rồi bơm bê tông tươi trực tiếp xuống để hình thành cọc bê tông tại chỗ. Phù hợp cho công trình lớn.",
+    exp_jp: "場所打ちコンクリート杭は現地で掘削した穴に鉄筋籠を建込み、コンクリートを打設して造成する杭。プレボーリング工法・アースドリル工法などがある。",
+    vocab: [
+      ["場所打ち（ばしょうち）", "đổ tại chỗ, cast in-situ"],
+      ["支持杭（しじくい）", "cọc chịu lực, bearing pile"],
+      ["鋼管杭（こうかんくい）", "cọc ống thép, steel pipe pile"]
+    ]
+  },
+  {
+    num: 12,
+    jp: "<ruby>鉄骨<rt>てっこつ</rt></ruby>の<ruby>溶接部<rt>ようせつぶ</rt></ruby>はどのような<ruby>検査<rt>けんさ</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>うか。",
+    vn: "Phương pháp kiểm tra nào được dùng cho mối hàn của kết cấu thép?",
+    img: null,
+    choices: [
+      { id:"A", text:"<ruby>超音波探傷検査<rt>ちょうおんぱたんしょうけんさ</rt></ruby>", vn:"Kiểm tra siêu âm dò khuyết tật (UT)" },
+      { id:"B", text:"<ruby>圧縮強度<rt>あっしゅくきょうど</rt></ruby>の<ruby>検査<rt>けんさ</rt></ruby>", vn:"Kiểm tra cường độ nén" }
+    ],
+    answer: "A",
+    exp_vn: "\"超音波探傷検査\" (UT – Ultrasonic Testing) phát sóng siêu âm vào mối hàn, phân tích sóng phản xạ để phát hiện khuyết tật bên trong (rỗ khí, nứt, không ngấu) mà không phá hủy mẫu.",
+    exp_jp: "超音波探傷検査（UT）は探触子から超音波を発射し、内部欠陥からの反射波を解析して溶接部の品質を非破壊で評価する検査。",
+    vocab: [
+      ["超音波探傷（ちょうおんぱたんしょう）", "dò khuyết tật bằng siêu âm, UT"],
+      ["溶接部（ようせつぶ）", "mối hàn, weld zone"],
+      ["非破壊検査（ひはかいけんさ）", "kiểm tra không phá hủy, NDT"]
+    ]
+  },
+  {
+    num: 13,
+    jp: "<ruby>高所作業<rt>こうしょさぎょう</rt></ruby>で<ruby>使用<rt>しよう</rt></ruby>する<ruby>安全帯<rt>あんぜんたい</rt></ruby>の<ruby>点検<rt>てんけん</rt></ruby>で、もっとも<ruby>注意<rt>ちゅうい</rt></ruby>すべき<ruby>箇所<rt>かしょ</rt></ruby>は、<ruby>次<rt>つぎ</rt></ruby>のどれか。",
+    vn: "Khi kiểm tra đai an toàn dùng cho làm việc trên cao, vị trí nào cần chú ý nhất?",
+    img: null,
+    choices: [
+      { id:"A", text:"ランヤードの<ruby>摩耗<rt>まもう</rt></ruby>", vn:"Độ mòn của dây móc (lanyard)" },
+      { id:"B", text:"ヘルメットのあご<ruby>紐<rt>ひも</rt></ruby>", vn:"Dây quai mũ bảo hộ" },
+      { id:"C", text:"<ruby>手袋<rt>てぶくろ</rt></ruby>の<ruby>破<rt>やぶ</rt></ruby>れ", vn:"Rách găng tay" }
+    ],
+    answer: "A",
+    exp_vn: "Lanyard (ランヤード) là dây nối giữa đai và điểm neo. Nếu bị mòn, sờn hoặc hư hại, chức năng giảm sốc khi ngã sẽ mất hoàn toàn → nguy hiểm tính mạng. Phải kiểm tra kỹ nhất.",
+    exp_jp: "ランヤードは墜落時の衝撃を吸収する重要部品。摩耗・切れ・変形があると制止機能が失われるため、点検で最優先すべき箇所。",
+    vocab: [
+      ["ランヤード", "dây móc an toàn, lanyard"],
+      ["摩耗（まもう）", "mài mòn, wear/abrasion"],
+      ["安全帯（あんぜんたい）", "đai an toàn, safety harness/belt"]
+    ]
+  },
+  {
+    num: 14,
+    jp: "以下の<ruby>文章<rt>ぶんしょう</rt></ruby>の（ ）に<ruby>入<rt>はい</rt></ruby>る<ruby>言葉<rt>ことば</rt></ruby>を<ruby>選<rt>えら</rt></ruby>びなさい。<br><ruby>建築工事<rt>けんちくこうじ</rt></ruby>の<ruby>高所作業<rt>こうしょさぎょう</rt></ruby>での<ruby>労働災害<rt>ろうどうさいがい</rt></ruby>を<ruby>防<rt>ふせ</rt></ruby>ぐため、<ruby>建設業<rt>けんせつぎょう</rt></ruby>では、（ ）の<ruby>高<rt>たか</rt></ruby>さを<ruby>超<rt>こ</rt></ruby>える<ruby>作業<rt>さぎょう</rt></ruby>では、フルハーネス<ruby>型<rt>がた</rt></ruby><ruby>墜落制止用器具<rt>ついらくせいしようきぐ</rt></ruby>を<ruby>装着<rt>そうちゃく</rt></ruby>することが<ruby>義務<rt>ぎむ</rt></ruby>づけられている。",
+    vn: "Điền vào chỗ trống: Trong xây dựng, làm việc vượt quá độ cao ( ) bắt buộc phải đeo dây an toàn toàn thân (full harness).",
+    img: null,
+    choices: [
+      { id:"A", text:"1m", vn:"1 mét" },
+      { id:"B", text:"3m", vn:"3 mét" },
+      { id:"C", text:"5m", vn:"5 mét" }
+    ],
+    answer: "C",
+    exp_vn: "Theo quy định an toàn lao động ngành xây dựng Nhật Bản, làm việc ở độ cao vượt quá 5m bắt buộc phải sử dụng dây đai toàn thân (フルハーネス型). Quy định có hiệu lực từ 2022.",
+    exp_jp: "労働安全衛生法令の改正により、建設業では高さ5mを超える箇所でフルハーネス型墜落制止用器具の使用が義務化された（2022年完全施行）。",
+    vocab: [
+      ["フルハーネス型（がた）", "loại dây an toàn toàn thân, full harness type"],
+      ["墜落制止（ついらくせいし）", "chặn ngã, fall arrest"],
+      ["義務（ぎむ）", "nghĩa vụ/bắt buộc, obligation"]
+    ]
+  },
+  {
+    num: 15,
+    jp: "<ruby>安全施工<rt>あんぜんせこう</rt></ruby>サイクル（PDCAサイクル）の「C」は<ruby>次<rt>つぎ</rt></ruby>のどれか。",
+    vn: "Chữ \"C\" trong chu trình PDCA an toàn thi công là gì?",
+    img: null,
+    choices: [
+      { id:"A", text:"<ruby>計画<rt>けいかく</rt></ruby>（Plan）", vn:"Lập kế hoạch (Plan)" },
+      { id:"B", text:"<ruby>点検<rt>てんけん</rt></ruby>（Check）", vn:"Kiểm tra (Check)" },
+      { id:"C", text:"<ruby>改善<rt>かいぜん</rt></ruby>（Act）", vn:"Cải thiện (Act)" }
+    ],
+    answer: "B",
+    exp_vn: "Chu trình PDCA: P = Plan (計画), D = Do (実施), C = Check (点検/確認), A = Act (改善). Bước C là kiểm tra kết quả thực hiện so với kế hoạch để phát hiện vấn đề.",
+    exp_jp: "PDCAサイクル: P（計画）→D（実施・実行）→C（点検・確認）→A（処置・改善）の繰り返しで継続的に安全管理を向上させる手法。",
+    vocab: [
+      ["PDCA", "Plan→Do→Check→Act – vòng cải tiến liên tục"],
+      ["点検（てんけん）", "kiểm tra, inspection/check"],
+      ["改善（かいぜん）", "cải thiện, improvement (kaizen)"]
+    ]
+  },
+  {
+    num: 16,
+    jp: "写真の<ruby>建設機械<rt>けんせつきかい</rt></ruby>は<ruby>何<rt>なに</rt></ruby>か。",
+    vn: "Máy xây dựng trong ảnh là gì?",
+    img: "https://file.unica.vn/storage/37a8decdcbe95414128ce2cb6b78aee7bf5db168/image-376.png",
+    choices: [
+      { id:"A", text:"ダンプトラック", vn:"Xe tải ben" },
+      { id:"B", text:"クレーン", vn:"Cần cẩu" },
+      { id:"C", text:"<ruby>油圧<rt>ゆあつ</rt></ruby>ショベル", vn:"Máy xúc đào thủy lực (excavator)" },
+      { id:"D", text:"ブルドーザ", vn:"Máy ủi (bulldozer)" }
+    ],
+    answer: "C",
+    exp_vn: "\"油圧ショベル\" (máy xúc thủy lực) có cần và gầu điều khiển bằng xi-lanh thủy lực, di chuyển trên bánh xích. Đây là máy đào đất phổ biến nhất tại công trường.",
+    exp_jp: "油圧ショベルは油圧シリンダーでブーム・アーム・バケットを動かして掘削する建設機械。クローラー（無限軌道）で不整地も走行できる。",
+    vocab: [
+      ["油圧ショベル（ゆあつショベル）", "máy xúc đào thủy lực, hydraulic excavator"],
+      ["ブルドーザ", "máy ủi, bulldozer"],
+      ["ダンプトラック", "xe tải ben, dump truck"]
+    ]
+  },
+  {
+    num: 17,
+    jp: "<ruby>施工<rt>せこう</rt></ruby>する<ruby>構造物<rt>こうぞうぶつ</rt></ruby>や<ruby>部材<rt>ぶざい</rt></ruby>の<ruby>位置<rt>いち</rt></ruby>や<ruby>高<rt>たか</rt></ruby>さを<ruby>施工現場<rt>せこうげんば</rt></ruby>にマーキングすることを<ruby>何<rt>なん</rt></ruby>というか。",
+    vn: "Việc đánh dấu vị trí và cao độ của kết cấu/bộ phận cần thi công lên mặt bằng công trường gọi là gì?",
+    img: null,
+    choices: [
+      { id:"A", text:"<ruby>打出<rt>うちだ</rt></ruby>し", vn:"Đánh dấu nhấn (stamping)" },
+      { id:"B", text:"<ruby>色出<rt>いろだ</rt></ruby>し", vn:"Tô màu (coloring)" },
+      { id:"C", text:"<ruby>角出<rt>かどだ</rt></ruby>し", vn:"Đánh dấu góc" },
+      { id:"D", text:"<ruby>墨出<rt>すみだ</rt></ruby>し", vn:"Mực dựng (layout marking)" }
+    ],
+    answer: "D",
+    exp_vn: "\"墨出し（すみだし）\" là công tác đánh dấu vị trí, đường trục, cao độ của kết cấu lên mặt sàn/tường bằng dây mực (墨壺) hoặc máy laser. Đây là bước quan trọng trước khi thi công.",
+    exp_jp: "墨出しは設計図の寸法・位置を現場の床や壁に墨壺や墨汁・レーザーで転写する作業。施工の基準線となる。",
+    vocab: [
+      ["墨出し（すみだし）", "trắc đạc mực / layout marking"],
+      ["墨壺（すみつぼ）", "hộp mực dây, ink line tool"],
+      ["基準線（きじゅんせん）", "đường trục chuẩn, reference line"]
+    ]
+  },
+  {
+    num: 18,
+    jp: "以下の<ruby>文章<rt>ぶんしょう</rt></ruby>の（ ）に<ruby>入<rt>はい</rt></ruby>る<ruby>言葉<rt>ことば</rt></ruby>を<ruby>選<rt>えら</rt></ruby>びなさい。<br><ruby>鉄筋<rt>てっきん</rt></ruby>コンクリート<ruby>構造<rt>こうぞう</rt></ruby>では、コンクリートと<ruby>鉄筋<rt>てっきん</rt></ruby>の（ ）が<ruby>構造性能<rt>こうぞうせいのう</rt></ruby>に<ruby>大<rt>おお</rt></ruby>きく<ruby>影響<rt>えいきょう</rt></ruby>する。",
+    vn: "Điền vào chỗ trống: \"Trong kết cấu bê tông cốt thép (RC), ( ) giữa bê tông và cốt thép ảnh hưởng lớn đến tính năng kết cấu.\"",
+    img: null,
+    choices: [
+      { id:"A", text:"<ruby>付着性<rt>ふちゃくせい</rt></ruby>", vn:"Độ bám dính (adhesion)" },
+      { id:"B", text:"<ruby>可とう性<rt>かとうせい</rt></ruby>", vn:"Độ dẻo / linh hoạt (flexibility)" },
+      { id:"C", text:"<ruby>耐火性<rt>たいかせい</rt></ruby>", vn:"Khả năng chịu lửa (fire resistance)" },
+      { id:"D", text:"<ruby>透水性<rt>とうすいせい</rt></ruby>", vn:"Độ thấm nước (permeability)" }
+    ],
+    answer: "A",
+    exp_vn: "\"付着性（ふちゃくせい）\" – độ bám dính giữa bê tông và cốt thép là yếu tố then chốt trong RC: lực truyền giữa hai vật liệu qua bám dính, giúp kết cấu chịu uốn, cắt theo thiết kế.",
+    exp_jp: "RC構造では付着性（ふちゃくせい）によってコンクリートと鉄筋の間に応力が伝達される。付着が不足すると鉄筋が滑り、構造性能が著しく低下する。",
+    vocab: [
+      ["付着性（ふちゃくせい）", "độ bám dính, bond/adhesion"],
+      ["可とう性（かとうせい）", "độ dẻo, flexibility"],
+      ["耐火性（たいかせい）", "chịu lửa, fire resistance"]
+    ]
+  },
+  {
+    num: 19,
+    jp: "<ruby>表装工事<rt>ひょうそうこうじ</rt></ruby>で<ruby>壁紙<rt>かべがみ</rt></ruby>を<ruby>下地<rt>したじ</rt></ruby>にしっかり<ruby>圧着<rt>あっちゃく</rt></ruby>させるために<ruby>使用<rt>しよう</rt></ruby>するローラーを<ruby>何<rt>なん</rt></ruby>というか。",
+    vn: "Con lăn dùng để ép chặt giấy dán tường vào nền trong công tác trang trí gọi là gì?",
+    img: null,
+    choices: [
+      { id:"A", text:"クロスローラー", vn:"Con lăn giấy dán tường (cross roller)" },
+      { id:"B", text:"<ruby>床材圧着用<rt>ゆかざいあっちゃくよう</rt></ruby>ローラー", vn:"Con lăn ép vật liệu sàn" },
+      { id:"C", text:"<ruby>折尺<rt>おりじゃく</rt></ruby>", vn:"Thước gấp" },
+      { id:"D", text:"<ruby>千枚通<rt>せんまいとお</rt></ruby>し", vn:"Dùi nhọn (awl)" }
+    ],
+    answer: "A",
+    exp_vn: "\"クロスローラー\" là con lăn chuyên dụng ép giấy dán tường (壁紙) vào nền tường, đảm bảo keo dán đều, loại bỏ bọt khí và nếp nhăn. Khác với con lăn sàn (床材用).",
+    exp_jp: "クロスローラーは壁紙（クロス）貼り付け後に使用するローラー。壁紙全面を均等に圧着し、気泡やしわを除去して仕上がりを美しくする。",
+    vocab: [
+      ["クロスローラー", "con lăn ép giấy dán tường"],
+      ["圧着（あっちゃく）", "ép chặt, pressure bonding"],
+      ["下地（したじ）", "lớp nền, base/substrate"]
+    ]
+  },
+  {
+    num: 20,
+    jp: "<ruby>外壁工事<rt>がいへきこうじ</rt></ruby>において、<ruby>大理石<rt>だいりせき</rt></ruby>や<ruby>御影石<rt>みかげいし</rt></ruby>などの<ruby>石材<rt>せきざい</rt></ruby>をモルタルなどで<ruby>張<rt>は</rt></ruby>り<ruby>付<rt>つ</rt></ruby>ける<ruby>工法<rt>こうほう</rt></ruby>を<ruby>何<rt>なん</rt></ruby>というか。",
+    vn: "Phương pháp ốp đá (đá hoa cương, đá granite...) bằng vữa xi măng lên tường ngoài gọi là gì?",
+    img: null,
+    choices: [
+      { id:"A", text:"<ruby>圧着工法<rt>あっちゃくこうほう</rt></ruby>", vn:"Phương pháp ép dán" },
+      { id:"B", text:"<ruby>接着工法<rt>せっちゃくこうほう</rt></ruby>", vn:"Phương pháp dán keo" },
+      { id:"C", text:"<ruby>乾式工法<rt>かんしきこうほう</rt></ruby>", vn:"Phương pháp khô (dry)" },
+      { id:"D", text:"<ruby>湿式工法<rt>しっしきこうほう</rt></ruby>", vn:"Phương pháp ướt (wet – dùng vữa)" }
+    ],
+    answer: "D",
+    exp_vn: "\"湿式工法\" là phương pháp ốp đá dùng vữa xi măng (モルタル) ướt để dán đá vào tường. Ngược lại \"乾式工法\" (dry method) dùng khung kim loại gắn đá mà không cần vữa.",
+    exp_jp: "湿式工法はモルタルや接着剤（液状）を使って石材を下地に直接張り付ける工法。乾式工法は金物で石を固定する工法で、モルタルを使わない。",
+    vocab: [
+      ["湿式工法（しっしきこうほう）", "phương pháp ướt (dùng vữa), wet method"],
+      ["乾式工法（かんしきこうほう）", "phương pháp khô, dry method"],
+      ["御影石（みかげいし）", "đá granite, granite"],
+      ["大理石（だいりせき）", "đá cẩm thạch, marble"]
+    ]
+  }
+];
+
+// ─── Timer ───────────────────────────────────────────────
+let totalSecs = 40 * 60, timerInterval;
+const timerEl = document.getElementById('timer');
+
+function fmt(s) {
+  const m = Math.floor(s/60), sec = s%60;
+  return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+}
+function startTimer() {
+  timerInterval = setInterval(() => {
+    totalSecs--;
+    timerEl.textContent = fmt(totalSecs);
+    if (totalSecs <= 300) timerEl.classList.add('warn');
+    if (totalSecs <= 0) { clearInterval(timerInterval); submitExam(); }
+  }, 1000);
+  timerEl.textContent = fmt(totalSecs);
+}
+
+// ─── Render ──────────────────────────────────────────────
+function render() {
+  const quiz = document.getElementById('quiz');
+  quiz.innerHTML = '';
+  questions.forEach((q, qi) => {
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = `q${qi}`;
+
+    const head = document.createElement('div');
+    head.className = 'q-head';
+    head.innerHTML = `<span class="q-num">Q${q.num}</span>
+      <div class="q-text">${q.jp}<br><small style="color:#5d6d7e;font-size:.85em">${q.vn}</small></div>`;
+    card.appendChild(head);
+
+    if (q.img) {
+      const imgDiv = document.createElement('div');
+      imgDiv.className = 'q-img';
+      imgDiv.innerHTML = `<img src="${q.img}" alt="Câu ${q.num}" loading="lazy">`;
+      card.appendChild(imgDiv);
+    }
+
+    const choicesDiv = document.createElement('div');
+    choicesDiv.className = 'choices';
+    q.choices.forEach(c => {
+      const label = document.createElement('label');
+      label.className = 'choice';
+      label.id = `q${qi}_${c.id}`;
+      label.innerHTML = `<input type="radio" name="q${qi}" value="${c.id}">
+        <span><b>${c.id}.</b> ${c.text}<br><small style="color:#7f8c8d">${c.vn}</small></span>`;
+      choicesDiv.appendChild(label);
+    });
+    card.appendChild(choicesDiv);
+
+    const exp = document.createElement('div');
+    exp.className = 'explanation';
+    exp.id = `exp${qi}`;
+    const vocabHtml = q.vocab.map(v => `<span>${v[0]}</span>: ${v[1]}`).join(' ／ ');
+    exp.innerHTML = `<div class="exp-ans">✅ Đáp án: ${q.answer}</div>
+      <div class="exp-vn">🇻🇳 ${q.exp_vn}</div>
+      <div class="exp-jp">🇯🇵 ${q.exp_jp}</div>
+      <div class="exp-vocab">📖 Từ vựng: ${vocabHtml}</div>`;
+    card.appendChild(exp);
+    quiz.appendChild(card);
+  });
+}
+
+// ─── Submit ──────────────────────────────────────────────
+function submitExam() {
+  clearInterval(timerInterval);
+  let score = 0;
+  questions.forEach((q, qi) => {
+    const selected = document.querySelector(`input[name="q${qi}"]:checked`);
+    const card = document.getElementById(`q${qi}`);
+    const exp = document.getElementById(`exp${qi}`);
+
+    document.querySelectorAll(`input[name="q${qi}"]`).forEach(r => r.disabled = true);
+
+    const userAns = selected ? selected.value : null;
+    q.choices.forEach(c => {
+      const lbl = document.getElementById(`q${qi}_${c.id}`);
+      if (c.id === q.answer) lbl.classList.add('correct');
+      else if (c.id === userAns) lbl.classList.add('wrong');
+    });
+
+    if (userAns === q.answer) { score++; card.classList.add('answered-correct'); }
+    else card.classList.add('answered-wrong');
+    exp.classList.add('show');
+  });
+
+  const scoreBar = document.getElementById('score-bar');
+  const pct = Math.round(score/questions.length*100);
+  const emoji = pct >= 80 ? '🎉' : pct >= 60 ? '👍' : '📚';
+  scoreBar.innerHTML = `${emoji} Kết quả: <b>${score} / ${questions.length}</b> &nbsp;|&nbsp; ${pct}% &nbsp;|&nbsp; ${pct >= 60 ? '合格圏 (đạt)' : '要復習 (cần ôn lại)'}`;
+  scoreBar.style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ─── Reset ───────────────────────────────────────────────
+function resetExam() {
+  clearInterval(timerInterval);
+  totalSecs = 40 * 60;
+  timerEl.classList.remove('warn');
+  document.getElementById('score-bar').style.display = 'none';
+  render();
+  startTimer();
+  window.scrollTo({ top: 0 });
+}
+
+document.getElementById('btn-submit').addEventListener('click', submitExam);
+document.getElementById('btn-reset').addEventListener('click', resetExam);
+render();
+startTimer();
+</script>
+</body>
+</html>
